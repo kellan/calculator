@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage & Condo Cost Calculator</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .prefix {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .suffix {
+            position: absolute;
+            right: 12px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            color: var(--text-main);
+        }
+        input.has-prefix { padding-left: 28px; }
+        input.has-suffix { padding-right: 32px; }
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .results {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 24px;
+            border: 1px solid var(--border);
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        .result-row.total {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 2px dashed var(--border);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Condo Cost Calculator</h2>
+    
+    <div class="form-group">
+        <label for="purchasePrice">Purchase Price</label>
+        <div class="input-wrapper">
+            <span class="prefix">$</span>
+            <input type="number" id="purchasePrice" class="has-prefix" value="2000000" step="10000">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="downPayment">Down Payment</label>
+        <div class="input-wrapper">
+            <span class="prefix">$</span>
+            <input type="number" id="downPayment" class="has-prefix" value="500000" step="5000">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="interestRate">Interest Rate</label>
+        <div class="input-wrapper">
+            <input type="number" id="interestRate" class="has-suffix" value="6.000" step="0.125">
+            <span class="suffix">%</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="escrow">Estimated Taxes & Insurance (Monthly)</label>
+        <div class="input-wrapper">
+            <span class="prefix">$</span>
+            <input type="number" id="escrow" class="has-prefix" value="2354.51" step="50">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="commonCharges">Condo Common Charges (Monthly)</label>
+        <div class="input-wrapper">
+            <span class="prefix">$</span>
+            <input type="number" id="commonCharges" class="has-prefix" value="850" step="50">
+        </div>
+    </div>
+
+    <div class="results">
+        <div class="result-row">
+            <span>Loan Amount:</span>
+            <span id="loanAmountDisplay">$1,500,000.00</span>
+        </div>
+        <div class="result-row">
+            <span>Principal & Interest (P&I):</span>
+            <span id="piDisplay">$8,993.26</span>
+        </div>
+        <div class="result-row">
+            <span>Taxes & Insurance:</span>
+            <span id="escrowDisplay">$2,354.51</span>
+        </div>
+        <div class="result-row">
+            <span>Common Charges:</span>
+            <span id="ccDisplay">$850.00</span>
+        </div>
+        <div class="result-row total">
+            <span>Total Monthly Outflow:</span>
+            <span id="totalDisplay">$12,197.77</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const inputs = ['purchasePrice', 'downPayment', 'interestRate', 'escrow', 'commonCharges'];
+    
+    function formatCurrency(num) {
+        return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+        const price = parseFloat(document.getElementById('purchasePrice').value) || 0;
+        const down = parseFloat(document.getElementById('downPayment').value) || 0;
+        const annualRate = parseFloat(document.getElementById('interestRate').value) || 0;
+        const escrow = parseFloat(document.getElementById('escrow').value) || 0;
+        const commonCharges = parseFloat(document.getElementById('commonCharges').value) || 0;
+
+        const loanAmount = Math.max(0, price - down);
+        document.getElementById('loanAmountDisplay').textContent = formatCurrency(loanAmount);
+
+        let pi = 0;
+        if (loanAmount > 0 && annualRate > 0) {
+            const monthlyRate = (annualRate / 100) / 12;
+            const months = 360; // Fixed 30-year term
+            pi = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+        } else if (loanAmount > 0 && annualRate === 0) {
+            pi = loanAmount / 360;
+        }
+
+        const total = pi + escrow + commonCharges;
+
+        document.getElementById('piDisplay').textContent = formatCurrency(pi);
+        document.getElementById('escrowDisplay').textContent = formatCurrency(escrow);
+        document.getElementById('ccDisplay').textContent = formatCurrency(commonCharges);
+        document.getElementById('totalDisplay').textContent = formatCurrency(total);
+    }
+
+    inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', calculate);
+    });
+
+    // Run on initial load
+    calculate();
+</script>
+
+</body>
+</html>
